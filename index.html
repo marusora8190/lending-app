@@ -4276,7 +4276,7 @@ function SettingsTab({ departments }) {
             "サイズ別の単価（2026年11月2日〜）：品目マスタの単価の下の「＋サイズ別」を押すと、その品物のサイズごとに単価（税抜）を入れられます（例：防寒ブルゾンの3L・4Lだけ高い）。空のサイズは、ふつうの単価になります。入力画面・一覧の編集でサイズを選ぶと、そのサイズの単価が自動で入ります。購入入力では、そのサイズの単価（または前回の同じサイズの単価）が入ります。保存先は items の size_prices（例 {\"3L\":6000}）。",
             "品目マスタの「部署区分」（2026年12月5日〜）：部署のチェックを横に並べています（入りきらないときは次の行へ）。「新しい品目を追加」では部署区分を横幅いっぱいに置いています。",
             "画面の色（2026年12月5日〜）：全体を緑色系にしました（ボタン・選んでいるメニュー・見出しの字など。前はオレンジ・黄色系）。一覧の「申込」の黄色・「発注」の青、「新しい版があります」のボタンの色は、意味があるのでそのままです。",
-            "品目マスタの「品目一覧」の右に、品種分類のボタンを付けました（2026年12月5日〜）。押した品種分類の品目だけが下の一覧に出ます（「すべて」で全部に戻ります）。表の中の品種分類の欄には▼を出していません。品種分類の列は字が入るぎりぎりの幅にして、空いた分を品名の列に回しています。部署区分のチェックは短い名前（全部・営繕・建築・電気・放通・水道・造園・営部）で出しています。表の中では折り返さず1行に並べています。「新しい品目を追加」の欄は、幅を中身に合わせて小さくし、横に並べて1〜2行に収めています（部署区分も表と同じ1行の並べ方）。保存される部署名は元のままです。品目一覧の表の見出しの字は、列の真ん中に置いています。絞り込みは保存してある品種分類で行うので、表の中で品種分類を書き換えても、保存するまでは一覧から消えません。",
+            "品目マスタの「品目一覧」の右に、品種分類のボタンを付けました（2026年12月5日〜）。押した品種分類の品目だけが下の一覧に出ます（「すべて」で全部に戻ります）。その横の「部署区分（複数選択可）」でチェックした部署の品目だけを出すこともできます（全部署共通の品目も出ます。「全部」で全部に戻ります）。品種分類と部署区分は両方合わせて絞れます。表の中の品種分類の欄には▼を出していません。品種分類の列は字が入るぎりぎりの幅にして、空いた分を品名の列に回しています。部署区分のチェックは短い名前（全部・営繕・建築・電気・放通・水道・造園・営部）で出しています。表の中では折り返さず1行に並べています。「新しい品目を追加」の欄は、幅を中身に合わせて小さくし、横に並べて1〜2行に収めています（部署区分も表と同じ1行の並べ方）。保存される部署名は元のままです。品目一覧の表の見出しの字は、列の真ん中に置いています。絞り込みは保存してある品種分類で行うので、表の中で品種分類を書き換えても、保存するまでは一覧から消えません。",
             "集計画面はメニューから外しています（プログラムの中に部品は残っていますが、使われていません）。",
             "残っている作業：実際に配っている部署用URLを、マスターファイルに書き込む（上の「このアプリのURL」が参考になります）。",
           ]}
@@ -4317,13 +4317,20 @@ function MastersTab({ items, onChanged, departments, sizesByCategory }) {
   // 品目一覧の「品種分類」の絞り込み（2026年12月5日〜）。"" はすべて。保存済みの品種分類で絞る（入力中の文字では絞らない）
   const [listTypeFilter, setListTypeFilter] = useState("");
   const listTypeOptions = useMemo(() => getItemTypeOptions(items), [items]);
-  const shownItems = useMemo(
-    () =>
-      listTypeFilter === ""
-        ? items
-        : items.filter((it) => (listTypeFilter === "未分類" ? !it.item_type : it.item_type === listTypeFilter)),
-    [items, listTypeFilter]
-  );
+  // 品目一覧の「部署区分」の絞り込み（2026年12月5日〜）。"" は全部（絞らない）。チェックした部署のどれかに出る品目
+  // （部署区分が空＝全部署共通の品目も、その部署で使うので出す）だけを出す。保存済みの部署区分で絞る
+  const [listDeptFilter, setListDeptFilter] = useState("");
+  const shownItems = useMemo(() => {
+    const depts = parseDeptScope(listDeptFilter);
+    return items.filter((it) => {
+      if (listTypeFilter !== "" && (listTypeFilter === "未分類" ? !!it.item_type : it.item_type !== listTypeFilter)) return false;
+      if (depts.length) {
+        const scope = parseDeptScope(it.department_scope);
+        if (scope.length && !scope.some((d) => depts.includes(d))) return false;
+      }
+      return true;
+    });
+  }, [items, listTypeFilter, listDeptFilter]);
 
   const nameFor = (it) => (editNames[it.id] !== undefined ? editNames[it.id] : it.item_name ?? "");
   const codeFor = (it) => (editCodes[it.id] !== undefined ? editCodes[it.id] : it.item_code ?? "");
@@ -4587,8 +4594,12 @@ function MastersTab({ items, onChanged, departments, sizesByCategory }) {
 
       <div className="mb-2 flex items-center" style={{ flexWrap: "wrap", gap: "8px 12px" }}>
         <h2 className="text-sm font-medium text-slate-700" style={{ margin: 0 }}>
-          品目一覧（{listTypeFilter === "" ? `${items.length}件` : `${shownItems.length}件／全${items.length}件`}）
+          品目一覧（{shownItems.length === items.length ? `${items.length}件` : `${shownItems.length}件／全${items.length}件`}）
         </h2>
+        <div className="flex items-center" style={{ gap: "6px" }}>
+          <span className="item-type-filter-label">部署区分（複数選択可）：</span>
+          <DeptScopeCheckboxes value={listDeptFilter} onChange={setListDeptFilter} departments={departments} compact />
+        </div>
         <div className="item-type-filter">
           <span className="item-type-filter-label">品種分類：</span>
           {["", ...listTypeOptions].map((t) => (
@@ -4620,7 +4631,7 @@ function MastersTab({ items, onChanged, departments, sizesByCategory }) {
           <tbody>
             {shownItems.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-2 py-3 text-center text-slate-500">この品種分類の品目はありません。</td>
+                <td colSpan={7} className="px-2 py-3 text-center text-slate-500">選んだ部署区分・品種分類の品目はありません。</td>
               </tr>
             )}
             {shownItems.map((it) => {
