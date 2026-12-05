@@ -306,21 +306,33 @@ input[type="checkbox"], input[type="radio"] { accent-color: #15803d; }
 /* 品目一覧の「品種分類」の絞り込みボタン（2026年12月5日〜） */
 .item-type-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .item-type-filter-label { font-size: 13px; color: #475569; }
+/* 部署区分・品種分類の絞り込みボタンは同じ形（2026年12月5日〜。押すと緑で ✓ が付く。ふわっと浮く動き） */
 .item-type-filter button {
   font-size: 13px;
   border: 1px solid #cbd5e1;
   border-radius: 999px;
-  padding: 3px 12px;
-  background: #fff;
-  color: #475569;
+  padding: 4px 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  color: #334155;
   cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
-.item-type-filter button:hover { border-color: #16a34a; }
+.item-type-filter button:hover {
+  border-color: #16a34a;
+  color: #15803d;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(21, 128, 61, 0.2);
+}
+.item-type-filter button:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); }
 .item-type-filter button.on {
-  background: #15803d;
-  border-color: #15803d;
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+  border-color: #166534;
   color: #fff;
+  box-shadow: 0 2px 6px rgba(21, 128, 61, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
+.item-type-filter button.on::before { content: "✓ "; }
 
 .dept-scope-box {
   display: flex;
@@ -2231,6 +2243,28 @@ const DEPT_SCOPE_SHORT = {
   造園課: "造園",
   営繕部: "営部",
 };
+
+// 品目一覧の「部署区分」の絞り込みボタン（2026年12月5日〜。前はチェック）。いくつでも選べる。
+// value は部署名のカンマ区切り（"" は全部＝絞らない）。押すと選ぶ／もう一度押すと外す。「全部」で選んだものを全部外す。
+function DeptFilterButtons({ value, onChange, departments }) {
+  const selected = parseDeptScope(value);
+  const toggle = (d) => {
+    const next = selected.includes(d) ? selected.filter((x) => x !== d) : [...selected, d];
+    onChange(next.join(","));
+  };
+  return (
+    <div className="item-type-filter" style={{ flexWrap: "nowrap" }}>
+      <button type="button" onClick={() => onChange("")} className={selected.length === 0 ? "on" : ""}>
+        全部
+      </button>
+      {departments.map((d) => (
+        <button key={d} type="button" title={d} onClick={() => toggle(d)} className={selected.includes(d) ? "on" : ""}>
+          {DEPT_SCOPE_SHORT[d] || d}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function DeptScopeCheckboxes({ value, onChange, departments, compact }) {
   const selected = parseDeptScope(value);
@@ -4281,7 +4315,7 @@ function SettingsTab({ departments }) {
             "サイズ別の単価（2026年11月2日〜）：品目マスタの単価の下の「＋サイズ別」を押すと、その品物のサイズごとに単価（税抜）を入れられます（例：防寒ブルゾンの3L・4Lだけ高い）。空のサイズは、ふつうの単価になります。入力画面・一覧の編集でサイズを選ぶと、そのサイズの単価が自動で入ります。購入入力では、そのサイズの単価（または前回の同じサイズの単価）が入ります。保存先は items の size_prices（例 {\"3L\":6000}）。",
             "品目マスタの「部署区分」（2026年12月5日〜）：部署のチェックを横に並べています（入りきらないときは次の行へ）。「新しい品目を追加」では部署区分を横幅いっぱいに置いています。",
             "画面の色（2026年12月5日〜）：全体を緑色系にしました（ボタン・選んでいるメニュー・見出しの字など。前はオレンジ・黄色系）。一覧の「申込」の黄色・「発注」の青、「新しい版があります」のボタンの色は、意味があるのでそのままです。",
-            "品目マスタの「品目一覧」の右に、品種分類のボタンを付けました（2026年12月5日〜）。押した品種分類の品目だけが下の一覧に出ます（「すべて」で全部に戻ります）。その横の「部署区分」（いくつでも選べる）でチェックした部署の品目だけを出すこともできます（全部署共通の品目も出ます。「全部」で全部に戻ります）。品種分類と部署区分は両方合わせて絞れます。画面の左上の題名は「営繕部貸与物品」「受付システム」の2行で出しています。品目マスタを開いたときは、「新しい品目を追加」の欄をその題名の右横に出しています。「新しい品目を追加」の字の始まりは、下の「品目一覧」の字の始まりと同じ位置にそろえています。「追加する」ボタンは右端に置いています。「品目一覧」の字の下の行に、部署区分・品種分類を横1行に並べています。「品目一覧」の横の件数は出していません。表の中の品種分類の欄には▼を出していません。品種分類の列は字が入るぎりぎりの幅にして、空いた分を品名の列に回しています。部署区分のチェックは短い名前（全部・営繕・建築・電気・放通・水道・造園・営部）で出しています。表の中では折り返さず1行に並べています。「新しい品目を追加」の欄は、幅を中身に合わせて小さくし、横に並べて1〜2行に収めています（部署区分も表と同じ1行の並べ方）。保存される部署名は元のままです。品目一覧の表の見出しの字は、列の真ん中に置いています。絞り込みは保存してある品種分類で行うので、表の中で品種分類を書き換えても、保存するまでは一覧から消えません。",
+            "品目マスタの「品目一覧」の右に、品種分類のボタンを付けました（2026年12月5日〜）。押した品種分類の品目だけが下の一覧に出ます（「すべて」で全部に戻ります）。その横の「部署区分」（いくつでも選べる）でチェックした部署の品目だけを出すこともできます（全部署共通の品目も出ます。「全部」で全部に戻ります）。品種分類と部署区分は両方合わせて絞れます。画面の左上の題名は「営繕部貸与物品」「受付システム」の2行で出しています。品目マスタを開いたときは、「新しい品目を追加」の欄をその題名の右横に出しています。「新しい品目を追加」の字の始まりは、下の「品目一覧」の字の始まりと同じ位置にそろえています。「追加する」ボタンは右端に置いています。「品目一覧」の字の下の行に、部署区分・品種分類を横1行に並べています。品目一覧の部署区分はチェックではなく、品種分類と同じ丸いボタンです（いくつでも選べる。押すと緑になり ✓ が付く。「全部」で絞り込みをやめる）。「品目一覧」の横の件数は出していません。表の中の品種分類の欄には▼を出していません。品種分類の列は字が入るぎりぎりの幅にして、空いた分を品名の列に回しています。部署区分のチェックは短い名前（全部・営繕・建築・電気・放通・水道・造園・営部）で出しています。表の中では折り返さず1行に並べています。「新しい品目を追加」の欄は、幅を中身に合わせて小さくし、横に並べて1〜2行に収めています（部署区分も表と同じ1行の並べ方）。保存される部署名は元のままです。品目一覧の表の見出しの字は、列の真ん中に置いています。絞り込みは保存してある品種分類で行うので、表の中で品種分類を書き換えても、保存するまでは一覧から消えません。",
             "集計画面はメニューから外しています（プログラムの中に部品は残っていますが、使われていません）。",
             "残っている作業：実際に配っている部署用URLを、マスターファイルに書き込む（上の「このアプリのURL」が参考になります）。",
           ]}
@@ -4647,7 +4681,7 @@ function MastersTab({ items, onChanged, departments, sizesByCategory }) {
       <div className="flex items-center" style={{ flexWrap: "nowrap", gap: "8px 16px" }}>
         <div className="flex items-center" style={{ gap: "6px", flexShrink: 0 }}>
           <span className="item-type-filter-label" style={{ whiteSpace: "nowrap" }}>部署区分：</span>
-          <DeptScopeCheckboxes value={listDeptFilter} onChange={setListDeptFilter} departments={departments} compact />
+          <DeptFilterButtons value={listDeptFilter} onChange={setListDeptFilter} departments={departments} />
         </div>
         <div className="item-type-filter" style={{ flex: "1 1 0", minWidth: 0 }}>
           <span className="item-type-filter-label" style={{ whiteSpace: "nowrap" }}>品種分類：</span>
