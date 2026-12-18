@@ -1290,6 +1290,145 @@ function getInitialUpdated() {
   return false;
 }
 
+// ===== 新しい申込みのお知らせ（2026年12月18日〜。管理者用URLだけ） =====
+// 新しく入力されて「申込済」になった件数を、画面の右上のお知らせと、パソコンの通知（許可したときだけ）で知らせる。
+// 開いたときに、前回そのパソコンで確かめてから増えた分を数え、開いている間も3分おき（画面に戻ったときも）に確かめる。
+// 前回確かめたところ（記録の created_at）は、パソコンごとにブラウザの中（localStorage）に覚える。
+// このタブで入力した分は数えない。データベースは読むだけで書き換えない。
+const NEW_APPLY_SEEN_KEY = "lending_new_apply_seen_at";
+const NEW_APPLY_CHECK_MS = 3 * 60 * 1000;
+const SELF_POSTED_IDS = new Set();
+
+function NewApplyNotifier({ onOpenList }) {
+  const [count, setCount] = useState(0);
+  const [perm, setPerm] = useState(() => (typeof Notification === "undefined" ? "unsupported" : Notification.permission));
+  const busyRef = React.useRef(false);
+  const openListRef = React.useRef(onOpenList);
+  openListRef.current = onOpenList;
+
+  const check = useCallback(async () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    try {
+      let seen = null;
+      try {
+        seen = localStorage.getItem(NEW_APPLY_SEEN_KEY);
+      } catch (e) {}
+      if (!seen) {
+        // はじめて開いたパソコン：今ある記録は数えず、いちばん新しい記録の時刻を覚えるだけ
+        const last = await sb("lending_records?select=created_at&order=created_at.desc&limit=1");
+        const t = last && last[0] && last[0].created_at ? last[0].created_at : new Date().toISOString();
+        try {
+          localStorage.setItem(NEW_APPLY_SEEN_KEY, t);
+        } catch (e) {}
+        return;
+      }
+      const rows = await sb(
+        `lending_records?select=id,created_at&status=eq.${encodeURIComponent("申込済")}&created_at=gt.${encodeURIComponent(seen)}&order=created_at.desc&limit=1000`
+      );
+      if (!rows || !rows.length) return;
+      try {
+        localStorage.setItem(NEW_APPLY_SEEN_KEY, rows[0].created_at);
+      } catch (e) {}
+      const n = rows.filter((r) => !SELF_POSTED_IDS.has(r.id)).length;
+      if (!n) return;
+      setCount((c) => c + n);
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        try {
+          const nt = new Notification("営繕部貸与物品受付システム", {
+            body: `新しく${n}件の申込みがありました`,
+            tag: "lending-new-apply",
+            renotify: true,
+          });
+          nt.onclick = () => {
+            try {
+              window.focus();
+            } catch (e) {}
+            if (openListRef.current) openListRef.current();
+            nt.close();
+          };
+        } catch (e) {}
+      }
+    } catch (e) {
+      // 読めないときは何もしない（次の確認でまた見る）
+    } finally {
+      busyRef.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    check();
+    const timer = setInterval(check, NEW_APPLY_CHECK_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [check]);
+
+  const askPermission = async () => {
+    try {
+      const r = await Notification.requestPermission();
+      setPerm(r);
+    } catch (e) {}
+  };
+
+  return (
+    <>
+      {perm === "default" && (
+        <button
+          onClick={askPermission}
+          style={{ marginTop: "4px", fontSize: "12px", border: "1px solid #6d28d9", color: "#6d28d9", background: "#fff", borderRadius: "6px", padding: "2px 8px", cursor: "pointer" }}
+          title="新しい申込みがあったとき、パソコンの右下にも通知を出します（はじめに1回だけブラウザの許可が要ります）"
+        >
+          🔔 新しい申込みをパソコンにも通知する
+        </button>
+      )}
+      {count > 0 && (
+        <div
+          role="alert"
+          style={{
+            position: "fixed",
+            top: "16px",
+            right: "16px",
+            zIndex: 2000,
+            background: "#fff",
+            border: "2px solid #6d28d9",
+            borderRadius: "10px",
+            boxShadow: "0 6px 20px rgba(30,42,110,0.25)",
+            padding: "12px 14px",
+            maxWidth: "320px",
+            color: "#1e2a6e",
+          }}
+        >
+          <div style={{ fontWeight: 700, fontSize: "15px", marginBottom: "8px" }}>🔔 新しく{count}件の申込みがありました</div>
+          <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
+            <button
+              onClick={() => {
+                setCount(0);
+                if (onOpenList) onOpenList();
+              }}
+              style={{ background: "#6d28d9", color: "#fff", border: "none", borderRadius: "6px", padding: "4px 12px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
+            >
+              一覧を見る
+            </button>
+            <button
+              onClick={() => setCount(0)}
+              style={{ background: "#fff", color: "#1e2a6e", border: "1px solid #93c5fd", borderRadius: "6px", padding: "4px 12px", fontSize: "13px", cursor: "pointer" }}
+            >
+              閉じる
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+// ===== ここまで：新しい申込みのお知らせ =====
+
 function App() {
   const [tab, setTab] = useState(getInitialTab);
   const [justUpdated, setJustUpdated] = useState(getInitialUpdated);
@@ -1483,6 +1622,8 @@ function App() {
           )}
         </div>
         <p className="text-sm text-slate-500">貸与物品の入力・一覧</p>
+        {/* 新しい申込みのお知らせ（管理者用URLだけ。2026年12月18日〜） */}
+        {!lockedDept && <NewApplyNotifier onOpenList={() => setTab("list")} />}
       </div>
 
       {loadError && (
@@ -1825,7 +1966,11 @@ function InputTab({ departments, items, itemByName, sizesByCategory, lockedDept 
         status: r.status || null,
         note: r.note || null,
       }));
-      await sb("lending_records", { method: "POST", body: payload });
+      const inserted = await sb("lending_records", { method: "POST", body: payload });
+      // このタブで入力した分は「新しい申込み」のお知らせで数えない（2026年12月18日〜）
+      try {
+        (inserted || []).forEach((r) => r && r.id != null && SELF_POSTED_IDS.add(r.id));
+      } catch (e) {}
       setMessage({ type: "success", text: `${validRows.length}件を登録しました。` });
       {
         let th = teamHistory;
@@ -4671,6 +4816,7 @@ function SettingsTab({ departments }) {
             "「一覧」画面（2026年10月25日〜）：部署用URLでは、入力画面と同じ「📱 スマホ」「💻 パソコン」の2つのボタンがあります（開いたときは「スマホ」）。「スマホ」のときは、1件ずつのカードで、日付・現況（右上）、品名、氏名・班係、サイズ・数量・単価、「編集」「削除」を何行かに分けて並べます（品名・氏名の文字は、班係・サイズ・単価と同じ大きさ）。申込済は黄色、発注済は青の枠と色です。上の絞り込みの欄は2列に並べます。「編集」を押すと、そのカードが入力の欄に変わります。「パソコン」と管理者用URLは今までどおりの表です。",
             "「一覧」で何件か選んで現況をまとめて変える（2026年11月2日〜。管理者用URLの表だけ）：表のいちばん左のチェックで記録を選び（見出しのチェックで表示している全部。Shift を押しながら押すと、前に押した行からその行までをまとめて選べます）、表の上の帯で現況を選んで「まとめて保存」を押すと、確かめのあとで選んだ記録の現況だけを書き換えます。ほかの欄は変わりません。部署用URL（`?dept=`）には出しません。",
             "「一覧」の「📥 Excelに書き出し」（2026年11月17日〜。管理者用URLだけ）：「並べ替え」の右で年を選んで押すと、所定のExcelと同じ形（見出し 日付・部署・氏名・品名・サイズ・数量・単価・申込状況、字の形・列の幅・日付の和暦の形も同じ）のファイルを保存します。年は1月1日〜12月31日で分け、その年の名前のシート（例「2026」）に日付の古い順で入れます。「全部の年（年ごとのシート）」を選ぶと、2026・2027・2028 と記録のある年のシートを全部入れた1つのファイルになります。画面の絞り込みや「最新100件」に関係なく、その年の貸与の記録をすべて書き出します（1000件対策の部品 fetchAllLendingForExcel を使用）。データベースは書き換えません。年を選ぶ欄には、その年に記録のある月（いちばん前の月〜いちばん後の月）と件数が「2026年（3月〜11月・245件）」のように出ます（記録が無い年は「記録なし」。2026年11月26日〜）。年の右の「現況」の欄で、書き出す記録を「すべて」「申込済」「貸与済」「発注済」から選べます（2026年12月15日〜。はじめは「すべて」。一覧の上の「現況」の絞り込みとは別です）。現況を選ぶと、年の欄の月と件数もその現況の分になり、ファイルの名前にも現況が付きます（例「貸与物品一覧_2026年_発注済_2026-12-15.xlsx」）。「現況」の左の「部署」の欄で、書き出す部署を選べます（2026年12月15日〜。はじめは「全部（1つのファイル）」）。部署名を選ぶとその部署の記録だけ、「部署ごとに分ける（別々のファイル）」を選ぶと、記録のある部署の数だけファイルを1回で作ります。営繕部の記録は、営繕課のファイルに入れます（Excelの「部署」の列は「営繕部」のまま。日付の古い順に営繕課の分と混ざって並びます）。ファイルの名前にも部署が付きます（例「貸与物品一覧_2026年_営繕課_2026-12-15.xlsx」）。選んだ部署・現況の記録が1件も無いときは、お知らせを出してExcelは作りません。書き出したファイルは、営繕部共有の「営繕部貸与物品受付システム」の「エクセル書出し用」ホルダーへ直接保存できます（2026年12月15日〜。パソコンの Chrome・Edge だけ）。パソコンごとに、はじめの1回だけそのホルダーを選びます（ブラウザが覚えます。「保存先」の「変える」で選び直せます）。ブラウザが保存の許可を聞いてきたら、許可を押してください。ファイルの名前の最後に書き出した日が付き、前のファイルは上書きしません。同じ日に同じものをもう一度書き出したときは「(2)」「(3)」…を付けます。案内の文「R8.12.8以前のデーターはExcelに書出しました。…」は、部署用URLの「一覧」にも出します（書き出しのボタンは管理者用URLだけ）。頭の日付は、管理者用URLの「一覧」で手で変えられます（日付を入れて「保存」。部署用URLの画面には、次に開いたときから「R8.12.8」の形で出ます）。「古いデータの整理」をしたときは、その日付に合わせてください。日付は表 lending_export_info に入れています。スマホや、ホルダーに保存できないときは、今までどおり「ダウンロード」に入るので、ホルダーへ移してください。",
+            "新しい申込みのお知らせ（2026年12月18日〜。管理者用URLだけ）：新しく入力されて「申込済」になった記録があると、画面の右上に「🔔 新しく○件の申込みがありました」と出します（「一覧を見る」で一覧へ、「閉じる」で消えます）。開いたときに、前回そのパソコンで確かめてから増えた分を数え、開いている間も3分おき（ほかの画面から戻ったときも）に確かめます。題名の下の「🔔 新しい申込みをパソコンにも通知する」を押してブラウザの許可を押すと、パソコンの右下にも通知が出ます（パソコンごとに1回。通知を押すと一覧が開きます。②の画面を開いたままにしておく必要があります）。はじめて開いたパソコンでは、それまでの記録は数えません。そのタブで自分が入力した分は数えません。前回確かめたところはブラウザの中に覚えます。データベースは書き換えません。部署用URL（`?dept=`）には出しません。",
             "購入の単価は税抜で入れます（2026年11月2日〜。それまでは税込）。購入入力の単価の自動入力は、前回の単価、なければ品目マスタの単価（税抜）。請求書照合では、業者ごとのシステム集計（税抜）に消費税（購入日の率・1円未満は切り捨て）を足した「合計（税込）」を請求書の金額とくらべます（差額＝請求書−合計）。品目マスタの単価も2026年11月2日から税抜です（それまでの値は1.1で割って直しました）。貸与の記録の単価は今までどおり税込で、品目マスタの税抜にその日の率の消費税（1円未満切り捨て）を足した値が入ります。消費税の率は、この画面のいちばん上の「💴 消費税の率」で、適用開始日ごとに足せます（表 lending_tax_rates。足す・消すは管理者だけ）。それまでに入っていた購入の記録4件は、同日に税抜の単価に直しました。",
             "サイズ別の単価（2026年11月2日〜）：品目マスタの単価の下の「＋サイズ別」を押すと、その品物のサイズごとに単価（税抜）を入れられます（例：防寒ブルゾンの3L・4Lだけ高い）。空のサイズは、ふつうの単価になります。入力画面・一覧の編集でサイズを選ぶと、そのサイズの単価が自動で入ります。購入入力では、そのサイズの単価（または前回の同じサイズの単価）が入ります。保存先は items の size_prices（例 {\"3L\":6000}）。",
             "品目マスタの「部署区分」（2026年12月5日〜）：部署のチェックを横に並べています（入りきらないときは次の行へ）。「新しい品目を追加」では部署区分を横幅いっぱいに置いています。",
