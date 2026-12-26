@@ -4817,6 +4817,7 @@ function SettingsTab({ departments }) {
             "「一覧」で何件か選んで現況をまとめて変える（2026年11月2日〜。管理者用URLの表だけ）：表のいちばん左のチェックで記録を選び（見出しのチェックで表示している全部。Shift を押しながら押すと、前に押した行からその行までをまとめて選べます）、表の上の帯で現況を選んで「まとめて保存」を押すと、確かめのあとで選んだ記録の現況だけを書き換えます。ほかの欄は変わりません。部署用URL（`?dept=`）には出しません。",
             "「一覧」の「📥 Excelに書き出し」（2026年11月17日〜。管理者用URLだけ）：「並べ替え」の右で年を選んで押すと、所定のExcelと同じ形（見出し 日付・部署・氏名・品名・サイズ・数量・単価・申込状況、字の形・列の幅・日付の和暦の形も同じ）のファイルを保存します。年は1月1日〜12月31日で分け、その年の名前のシート（例「2026」）に日付の古い順で入れます。「全部の年（年ごとのシート）」を選ぶと、2026・2027・2028 と記録のある年のシートを全部入れた1つのファイルになります。画面の絞り込みや「最新100件」に関係なく、その年の貸与の記録をすべて書き出します（1000件対策の部品 fetchAllLendingForExcel を使用）。データベースは書き換えません。年を選ぶ欄には、その年に記録のある月（いちばん前の月〜いちばん後の月）と件数が「2026年（3月〜11月・245件）」のように出ます（記録が無い年は「記録なし」。2026年11月26日〜）。年の右の「現況」の欄で、書き出す記録を「すべて」「申込済」「貸与済」「発注済」から選べます（2026年12月15日〜。はじめは「すべて」。一覧の上の「現況」の絞り込みとは別です）。現況を選ぶと、年の欄の月と件数もその現況の分になり、ファイルの名前にも現況が付きます（例「貸与物品一覧_2026年_発注済_2026-12-15.xlsx」）。「現況」の左の「部署」の欄で、書き出す部署を選べます（2026年12月15日〜。はじめは「全部（1つのファイル）」）。部署名を選ぶとその部署の記録だけ、「部署ごとに分ける（別々のファイル）」を選ぶと、記録のある部署の数だけファイルを1回で作ります。営繕部の記録は、営繕課のファイルに入れます（Excelの「部署」の列は「営繕部」のまま。日付の古い順に営繕課の分と混ざって並びます）。ファイルの名前にも部署が付きます（例「貸与物品一覧_2026年_営繕課_2026-12-15.xlsx」）。選んだ部署・現況の記録が1件も無いときは、お知らせを出してExcelは作りません。書き出したファイルは、営繕部共有の「営繕部貸与物品受付システム」の「エクセル書出し用」ホルダーへ直接保存できます（2026年12月15日〜。パソコンの Chrome・Edge だけ）。パソコンごとに、はじめの1回だけそのホルダーを選びます（ブラウザが覚えます。「保存先」の「変える」で選び直せます）。ブラウザが保存の許可を聞いてきたら、許可を押してください。ファイルの名前の最後に書き出した日が付き、前のファイルは上書きしません。同じ日に同じものをもう一度書き出したときは「(2)」「(3)」…を付けます。案内の文「R8.12.8以前のデーターはExcelに書出しました。…」は、部署用URLの「一覧」にも出します（書き出しのボタンは管理者用URLだけ）。頭の日付は、管理者用URLの「一覧」で手で変えられます（日付を入れて「保存」。部署用URLの画面には、次に開いたときから「R8.12.8」の形で出ます）。「古いデータの整理」をしたときは、その日付に合わせてください。日付は表 lending_export_info に入れています。スマホや、ホルダーに保存できないときは、今までどおり「ダウンロード」に入るので、ホルダーへ移してください。",
             "新しい申込みのお知らせ（2026年12月18日〜。管理者用URLだけ）：新しく入力されて「申込済」になった記録があると、画面の右上に「🔔 新しく○件の申込みがありました」と出します（「一覧を見る」で一覧へ、「閉じる」で消えます）。開いたときに、前回そのパソコンで確かめてから増えた分を数え、開いている間も3分おき（ほかの画面から戻ったときも）に確かめます。題名の下の「🔔 新しい申込みをパソコンにも通知する」を押してブラウザの許可を押すと、パソコンの右下にも通知が出ます（パソコンごとに1回。通知を押すと一覧が開きます。②の画面を開いたままにしておく必要があります）。はじめて開いたパソコンでは、それまでの記録は数えません。そのタブで自分が入力した分は数えません。前回確かめたところはブラウザの中に覚えます。データベースは書き換えません。部署用URL（`?dept=`）には出しません。",
+            "購入入力の分類「加工費」（2026年12月26日〜）：プリント型代・油性プリントなどの費用は、分類で「加工費」を選んで入力します。請求書照合では、業者ごとと全体の合計を「品物 ○円／加工費 ○円」（税抜）に分けて表示します。消費税と請求書との突き合わせは、両方を合わせた金額で行います。前に入力した記録は、「購入一覧」の「編集」で分類を「加工費」にして更新できます。",
             "購入入力の「分類」（2026年12月18日〜）：表の「No.」の次に「分類」、その次に「品名」を並べました。分類は品目マスタの品種分類で、選ぶと品名の候補がその分類の品物だけになります（「すべて」ならこれまでどおり全部）。品目マスタにある品名を入れると分類も自動で入ります。分類を変えて、入っている品名がその分類のものでないときは、品名・サイズ・自動で入った単価を空にします（品目マスタにない品名を手で入れたときはそのまま）。分類は品名をさがすためのもので、データベースには保存しません（購入一覧・請求書照合は変わりません）。",
             "購入の単価は税抜で入れます（2026年11月2日〜。それまでは税込）。購入入力の単価の自動入力は、前回の単価、なければ品目マスタの単価（税抜）。請求書照合では、業者ごとのシステム集計（税抜）に消費税（購入日の率・1円未満は切り捨て）を足した「合計（税込）」を請求書の金額とくらべます（差額＝請求書−合計）。品目マスタの単価も2026年11月2日から税抜です（それまでの値は1.1で割って直しました）。貸与の記録の単価は今までどおり税込で、品目マスタの税抜にその日の率の消費税（1円未満切り捨て）を足した値が入ります。消費税の率は、この画面のいちばん上の「💴 消費税の率」で、適用開始日ごとに足せます（表 lending_tax_rates。足す・消すは管理者だけ）。それまでに入っていた購入の記録4件は、同日に税抜の単価に直しました。",
             "サイズ別の単価（2026年11月2日〜）：品目マスタの単価の下の「＋サイズ別」を押すと、その品物のサイズごとに単価（税抜）を入れられます（例：防寒ブルゾンの3L・4Lだけ高い）。空のサイズは、ふつうの単価になります。入力画面・一覧の編集でサイズを選ぶと、そのサイズの単価が自動で入ります。購入入力では、そのサイズの単価（または前回の同じサイズの単価）が入ります。保存先は items の size_prices（例 {\"3L\":6000}）。",
@@ -5441,6 +5442,17 @@ function emptyPurchaseRow() {
   return { key: uid(), item_type: "", item_name: "", size: "", quantity: "1", unit_price: "", note: "", priceAuto: false, hint: "" };
 }
 const PURCHASE_START_ROWS = 3;
+// 分類「加工費」（プリント型代・油性プリントなど。2026年12月26日〜）。データベースには is_processing（はい／いいえ）で保存する
+const PROCESSING_TYPE = "加工費";
+const PROCESSING_NAMES = ["プリント型代", "油性プリント"];
+// 購入の記録を「品物」と「加工費」に分けて金額（税抜）を合計する
+function splitPurchaseAmount(list) {
+  const t = { goods: 0, processing: 0 };
+  list.forEach((r) => (t[r.is_processing ? "processing" : "goods"] += Number(r.amount || 0)));
+  return t;
+}
+const splitLabel = (t) => `品物 ${yen(t.goods)}円／加工費 ${yen(t.processing)}円`;
+const processingTag = <span className="text-xs border border-amber-300 text-amber-700 rounded px-1" style={{ marginLeft: "6px", whiteSpace: "nowrap" }}>加工費</span>;
 function emptyPurchaseRows() {
   return Array.from({ length: PURCHASE_START_ROWS }, () => emptyPurchaseRow());
 }
@@ -5478,7 +5490,7 @@ function PurchaseInputTab({ items, itemByName, sizesByCategory, editing, onEditD
     setRows([
       {
         ...emptyPurchaseRow(),
-        item_type: editItem ? editItem.item_type || "未分類" : "",
+        item_type: editing.is_processing ? PROCESSING_TYPE : editItem ? editItem.item_type || "未分類" : "",
         item_name: editing.item_name || "",
         size: editing.size || "",
         quantity: editing.quantity == null ? "" : String(editing.quantity),
@@ -5509,7 +5521,12 @@ function PurchaseInputTab({ items, itemByName, sizesByCategory, editing, onEditD
   }, [history]);
   // 分類（品目マスタの品種分類）の選択肢と、分類ごとの品名の候補（2026年12月18日〜）
   const purchaseTypeOptions = useMemo(() => getItemTypeOptions(items), [items]);
-  const itemOptionsFor = (type) => (type ? uniqSorted(itemsForType(items, type).map((it) => it.item_name)) : itemOptions);
+  const processingNames = useMemo(
+    () => uniqSorted([...PROCESSING_NAMES, ...history.filter((r) => r.is_processing).map((r) => r.item_name)]),
+    [history]
+  );
+  const itemOptionsFor = (type) =>
+    type === PROCESSING_TYPE ? processingNames : type ? uniqSorted(itemsForType(items, type).map((it) => it.item_name)) : itemOptions;
   const typeOfItem = (itemName) => {
     const it = itemByName[(itemName || "").trim()];
     return it ? it.item_type || "未分類" : "";
@@ -5568,7 +5585,16 @@ function PurchaseInputTab({ items, itemByName, sizesByCategory, editing, onEditD
     }
     // 品目マスタにある品名なら、分類もその品名の品種分類にする（2026年12月18日〜）
     const t = typeOfItem(value);
-    setRows((rs) => rs.map((r) => (r.key === key ? withSuggestion({ ...r, item_name: value, item_type: t || r.item_type }, v) : r)));
+    // 手で「加工費」を選んだ行はそのまま。加工費の品名（プリント型代など）を入れたときは、分類を自動で「加工費」にする
+    const isProc = !t && processingNames.includes(value.trim());
+    setRows((rs) =>
+      rs.map((r) => {
+        if (r.key !== key) return r;
+        if (r.item_type === PROCESSING_TYPE && !r.procAuto) return withSuggestion({ ...r, item_name: value }, v);
+        const type = t || (isProc ? PROCESSING_TYPE : r.procAuto ? "" : r.item_type);
+        return withSuggestion({ ...r, item_name: value, item_type: type, procAuto: isProc }, v);
+      })
+    );
   };
 
   // 分類を変えたとき：入っている品名がその分類のものでなければ、品名・サイズと自動で入れた単価を空にする（2026年12月18日〜）
@@ -5577,6 +5603,7 @@ function PurchaseInputTab({ items, itemByName, sizesByCategory, editing, onEditD
     setRows((rs) =>
       rs.map((r) => {
         if (r.key !== key) return r;
+        r = { ...r, procAuto: false };
         const cur = typeOfItem(r.item_name);
         if (!value || !cur || cur === value) return { ...r, item_type: value };
         return { ...r, item_type: value, item_name: "", size: "", unit_price: r.priceAuto ? "" : r.unit_price, priceAuto: false, hint: "" };
@@ -5649,6 +5676,7 @@ function PurchaseInputTab({ items, itemByName, sizesByCategory, editing, onEditD
       quantity: parseYenInput(r.quantity),
       unit_price: parseYenInput(r.unit_price),
       note: r.note.trim() || null,
+      is_processing: r.item_type === PROCESSING_TYPE,
     }));
     setSaving(true);
     try {
@@ -5743,7 +5771,8 @@ function PurchaseInputTab({ items, itemByName, sizesByCategory, editing, onEditD
                   <td style={cell}>
                     <select value={r.item_type} onChange={(e) => onTypeChange(r.key, e.target.value)} className={smallInput}>
                       <option value="">すべて</option>
-                      {purchaseTypeOptions.map((t) => (
+                      <option value={PROCESSING_TYPE}>{PROCESSING_TYPE}</option>
+                      {purchaseTypeOptions.filter((t) => t !== PROCESSING_TYPE).map((t) => (
                         <option key={t} value={t}>
                           {t}
                         </option>
@@ -5755,7 +5784,7 @@ function PurchaseInputTab({ items, itemByName, sizesByCategory, editing, onEditD
                       list={itemListId}
                       value={r.item_name}
                       onChange={(e) => onItemChange(r.key, e.target.value)}
-                      placeholder={r.item_type ? "「" + r.item_type + "」の品名から選べます" : "品目マスタの品名から選べます"}
+                      placeholder={r.item_type === PROCESSING_TYPE ? "例: プリント型代" : r.item_type ? "「" + r.item_type + "」の品名から選べます" : "品目マスタの品名から選べます"}
                       autoComplete="off"
                       className={smallInput}
                     />
@@ -5854,7 +5883,7 @@ function PurchaseInputTab({ items, itemByName, sizesByCategory, editing, onEditD
           {filledRows.length}点 ／ 合計（税抜） <strong>{yen(totalAmount)}</strong> 円
         </span>
       </div>
-      {!editingId && <p className="text-xs text-slate-500 mb-3">品名が空の行は登録しません。「分類」を選ぶと、品名の候補がその分類の品物だけになります（品目マスタの品名を入れると分類も自動で入ります。分類は保存しません）。行の右の「複写」で、同じ内容（分類・品名・サイズ・数量・単価・備考）の行をすぐ下に足せます。違うところだけ直してください。行が足りないときは「＋ 行を追加」を押してください。</p>}
+      {!editingId && <p className="text-xs text-slate-500 mb-3">品名が空の行は登録しません。「分類」を選ぶと、品名の候補がその分類の品物だけになります（品目マスタの品名を入れると分類も自動で入ります。プリント型代・油性プリントなどの費用は、分類で「加工費」を選んでください（品物の分類は保存しませんが、「加工費」かどうかは保存します）。行の右の「複写」で、同じ内容（分類・品名・サイズ・数量・単価・備考）の行をすぐ下に足せます。違うところだけ直してください。行が足りないときは「＋ 行を追加」を押してください。</p>}
       <div className="flex gap-3 mb-3">
         <button type="button" onClick={handleSubmit} disabled={saving} className={purchaseBtnPrimary}>
           {saving ? "保存中..." : editingId ? "更新する" : `${filledRows.length || ""}${filledRows.length ? "点を" : ""}登録する`}
@@ -5891,7 +5920,7 @@ function PurchaseInputTab({ items, itemByName, sizesByCategory, editing, onEditD
                 <tr key={r.id} className="border-t border-slate-100">
                   <td className="px-2 py-1.5">{toWareki(r.purchase_date)}</td>
                   <td className="px-2 py-1.5">{r.vendor_name}</td>
-                  <td className="px-2 py-1.5">{r.item_name}</td>
+                  <td className="px-2 py-1.5">{r.item_name}{r.is_processing && processingTag}</td>
                   <td className="px-2 py-1.5">{r.size || ""}</td>
                   <td className="px-2 py-1.5 text-right">{yen(r.quantity)}</td>
                   <td className="px-2 py-1.5 text-right">{yen(r.amount)}</td>
@@ -5999,7 +6028,7 @@ function PurchaseListTab({ onEdit }) {
       {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
 
       <div className="mb-2 text-sm text-slate-700">
-        {loading ? "読み込み中..." : `${shown.length}件 ／ 金額合計（税抜） ${yen(total)} 円`}
+        {loading ? "読み込み中..." : `${shown.length}件 ／ 金額合計（税抜） ${yen(total)} 円（${splitLabel(splitPurchaseAmount(shown))}）`}
       </div>
       {!loading && byVendor.length > 1 && (
         <div className="mb-3 text-xs text-slate-500">
@@ -6032,7 +6061,7 @@ function PurchaseListTab({ onEdit }) {
               <tr key={r.id} className="border-t border-slate-100">
                 <td className="px-2 py-1.5">{toWareki(r.purchase_date)}</td>
                 <td className="px-2 py-1.5">{r.vendor_name}</td>
-                <td className="px-2 py-1.5">{r.item_name}</td>
+                <td className="px-2 py-1.5">{r.item_name}{r.is_processing && processingTag}</td>
                 <td className="px-2 py-1.5">{r.size || ""}</td>
                 <td className="px-2 py-1.5 text-right">{yen(r.quantity)}</td>
                 <td className="px-2 py-1.5 text-right">{r.unit_price == null ? "未設定" : yen(r.unit_price)}</td>
@@ -6281,7 +6310,10 @@ function InvoiceTab() {
                     <tr className="border-t border-slate-100">
                       <td className="px-2 py-1.5">{v}</td>
                       <td className="px-2 py-1.5 text-right">{sys.count}件</td>
-                      <td className="px-2 py-1.5 text-right">{yen(sys.amount)}円</td>
+                      <td className="px-2 py-1.5 text-right">
+                        {yen(sys.amount)}円
+                        <div className="text-xs text-slate-500" style={{ whiteSpace: "nowrap" }}>{splitLabel(splitPurchaseAmount(sys.rows))}</div>
+                      </td>
                       <td className="px-2 py-1.5 text-right">
                         {yen(tax)}円{sys.rateLabel ? <span className="text-xs text-slate-400">（{sys.rateLabel}）</span> : null}
                       </td>
@@ -6340,7 +6372,7 @@ function InvoiceTab() {
                               {sys.rows.map((r) => (
                                 <tr key={r.id} className="border-t border-slate-100">
                                   <td className="px-2 py-1">{toWareki(r.purchase_date)}</td>
-                                  <td className="px-2 py-1">{r.item_name}</td>
+                                  <td className="px-2 py-1">{r.item_name}{r.is_processing && processingTag}</td>
                                   <td className="px-2 py-1">{r.size || ""}</td>
                                   <td className="px-2 py-1 text-right">{yen(r.quantity)}</td>
                                   <td className="px-2 py-1 text-right">{r.unit_price == null ? "未設定" : yen(r.unit_price)}</td>
@@ -6369,6 +6401,7 @@ function InvoiceTab() {
           <div style={cardStyle}>
             <div className="text-xs text-slate-500">システム集計合計（税抜。{toWareki(from)} 〜 {toWareki(to)}）</div>
             <div style={{ fontSize: "18px", fontWeight: 600 }}>{yen(sysTotal)}円</div>
+            <div className="text-xs text-slate-500">{splitLabel(splitPurchaseAmount(vendors.flatMap((v) => (sysByVendor[v] ? sysByVendor[v].rows : []))))}</div>
           </div>
           <div style={cardStyle}>
             <div className="text-xs text-slate-500">消費税合計</div>
